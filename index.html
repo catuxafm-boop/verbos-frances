@@ -7,47 +7,140 @@
   <style>
     :root {
       font-family: system-ui, sans-serif;
-      color: #20243a;
-      background: #f3f5fb;
+      color: #384054;
+      background: #fff9e9;
     }
-    body { max-width: 1050px; margin: auto; padding: 24px; }
-    h1, h2, h3 { color: #343c80; }
+
+    body {
+      max-width: 1000px;
+      margin: auto;
+      padding: 24px;
+    }
+
+    h1, h2, h3 { color: #5263a8; }
+
     button, select, input {
-      font: inherit; padding: 9px 12px; border: 1px solid #c9cde0;
-      border-radius: 8px; background: white;
+      font: inherit;
+      padding: 10px 13px;
+      border: 2px solid #dce1f2;
+      border-radius: 12px;
+      background: white;
     }
-    button { cursor: pointer; background: #424db0; color: white; border: 0; }
-    button:hover { background: #303a91; }
-    .menu, .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
-    .menu button { min-height: 60px; flex: 1 1 230px; }
-    section { background: white; padding: 20px; border-radius: 14px; margin: 18px 0; }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      background: #8c9de0;
+      color: #202744;
+      font-weight: 650;
+    }
+
+    button:hover { background: #aab6ee; }
+
+    .home-card, section {
+      background: white;
+      padding: 22px;
+      border-radius: 18px;
+      margin: 18px 0;
+      box-shadow: 0 4px 12px #64709b18;
+    }
+
     .hidden { display: none; }
-    .status { padding: 12px; background: #eef0ff; border-radius: 8px; }
+
+    .menu, .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .menu button {
+      flex: 1 1 230px;
+      min-height: 85px;
+      background: #dce9ff;
+      font-size: 1.05rem;
+    }
+
+    .menu button:nth-child(2) { background: #e6dcff; }
+    .menu button:nth-child(3) { background: #ffe4c7; }
+
+    .back-button { background: #e8eaf2; margin-bottom: 12px; }
+
+    .status {
+      padding: 12px;
+      background: #e9f5e8;
+      border-radius: 12px;
+    }
+
     .table-wrap { overflow-x: auto; }
-    table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
-    th, td { padding: 9px; border: 1px solid #dfe2ed; text-align: left; }
-    th { background: #f0f1fa; }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 12px 0 24px;
+    }
+
+    th, td {
+      padding: 10px;
+      border: 1px solid #e1e4ee;
+      text-align: left;
+    }
+
+    th { background: #f0f2fb; }
     td input { width: min(100%, 340px); box-sizing: border-box; }
-    .correct { background: #e4f7e9; }
-    .incorrect { background: #ffebeb; }
-    .answer { font-weight: 600; }
-    .muted { color: #62677b; }
-    #quizQuestion { font-size: 1.2rem; font-weight: 650; }
+    .correct { background: #e3f5df; }
+    .incorrect { background: #ffe5e5; }
+    .muted { color: #697087; }
+
+    .quiz-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .quiz-card {
+      background: #f1efff;
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .quiz-card:nth-child(2) { background: #e9f5ff; }
+    .quiz-card:nth-child(3) { background: #fff0dc; }
+    .quiz-card:nth-child(4) { background: #e9f5e8; }
+
+    .quiz-card strong {
+      display: block;
+      color: #5263a8;
+      margin-bottom: 4px;
+    }
+
+    #quizAnswer { width: min(100%, 360px); }
   </style>
 </head>
 <body>
-  <h1>Je révise les verbes</h1>
-  <p>Verbes : broyer, conclure, créer, croître, cueillir, envoyer, jeter et mourir.</p>
+  <h1>🌟 Je révise les verbes</h1>
+  <p>On va réviser : broyer, conclure, créer, croître, cueillir, envoyer, jeter et mourir.</p>
   <p id="status" class="status">Chargement des conjugaisons…</p>
 
-  <nav class="menu" aria-label="Choisir une activité">
-    <button onclick="showSection('consultation')">1. Voir les tableaux de verbes</button>
-    <button onclick="showSection('exercise')">2. Compléter un tableau</button>
-    <button onclick="showSection('quiz')">3. Questions au hasard</button>
-  </nav>
+  <div id="home" class="home-card">
+    <h2>Que veux-tu faire ?</h2>
+    <div class="menu">
+      <button onclick="showSection('consultation')">
+        1. 📚 Voir les tableaux de verbes
+      </button>
+      <button onclick="showSection('exercise')">
+        2. ✏️ Compléter un tableau
+      </button>
+      <button onclick="showSection('quiz'); newQuestion()">
+        3. 🎲 Questions au hasard
+      </button>
+    </div>
+  </div>
 
   <section id="consultation" class="hidden">
-    <h2>Tableaux de conjugaison</h2>
+    <button class="back-button" onclick="showSection('home')">← Retour à l’accueil</button>
+    <h2>📚 Tableaux de conjugaison</h2>
     <div class="controls">
       <label>Verbe :
         <select id="viewVerb"></select>
@@ -60,8 +153,9 @@
   </section>
 
   <section id="exercise" class="hidden">
-    <h2>À toi de compléter</h2>
-    <p class="muted">Écris la conjugaison complète dans chaque case, puis clique sur « Corriger ».</p>
+    <button class="back-button" onclick="showSection('home')">← Retour à l’accueil</button>
+    <h2>✏️ À toi de compléter</h2>
+    <p class="muted">Écris tes réponses dans les cases, puis clique sur « Corriger ».</p>
     <div class="controls">
       <label>Verbe :
         <select id="exerciseVerb"></select>
@@ -79,30 +173,59 @@
   </section>
 
   <section id="quiz" class="hidden">
-    <h2>Question au hasard</h2>
-    <p id="quizQuestion">Clique sur « Nouvelle question » pour commencer.</p>
-    <input id="quizAnswer" type="text" placeholder="Écris ta réponse" autocomplete="off">
-    <button id="checkQuiz">Vérifier</button>
-    <button id="newQuestion">Nouvelle question</button>
+    <button class="back-button" onclick="showSection('home')">← Retour à l’accueil</button>
+    <h2>🎲 Question au hasard</h2>
+
+    <div class="quiz-cards">
+      <div class="quiz-card">
+        <strong>Verbe</strong>
+        <span id="quizVerb">—</span>
+      </div>
+      <div class="quiz-card">
+        <strong>Mode</strong>
+        <span id="quizMood">—</span>
+      </div>
+      <div class="quiz-card">
+        <strong>Temps</strong>
+        <span id="quizTense">—</span>
+      </div>
+      <div class="quiz-card">
+        <strong>Personne</strong>
+        <span id="quizPerson">—</span>
+      </div>
+    </div>
+
+    <label for="quizAnswer">Ta réponse :</label><br>
+    <input id="quizAnswer" type="text" placeholder="Écris la conjugaison" autocomplete="off">
+    <div class="controls">
+      <button id="checkQuiz">Vérifier</button>
+      <button id="newQuestion">Nouvelle question</button>
+    </div>
     <p id="quizResult" aria-live="polite"></p>
   </section>
 
   <footer class="muted">
-    Données de conjugaison : <a href="https://github.com/MyFrenchLLC/french-conjugation-api" target="_blank" rel="noreferrer">API My-French</a>.
+    Données de conjugaison :
+    <a href="https://github.com/MyFrenchLLC/french-conjugation-api"
+       target="_blank" rel="noreferrer">API My-French</a>.
   </footer>
 
 <script>
 const VERBS = ["broyer", "conclure", "créer", "croître", "cueillir", "envoyer", "jeter", "mourir"];
 const API = "https://conjugaison.my-french.com/api-public.php?v=";
 const PERSONS = ["je", "tu", "il/elle/on", "nous", "vous", "ils/elles"];
+
 let data = {};
 let quizItem = null;
 
 const $ = id => document.getElementById(id);
 
 function showSection(id) {
-  document.querySelectorAll("main section, body > section").forEach(s => s.classList.add("hidden"));
-  $(id).classList.remove("hidden");
+  $("home").classList.toggle("hidden", id !== "home");
+
+  for (const section of document.querySelectorAll("body > section")) {
+    section.classList.toggle("hidden", section.id !== id);
+  }
 }
 
 function safeText(value) {
@@ -119,12 +242,13 @@ function normalize(value) {
     .replace(/\s+/g, " ");
 }
 
-// Accepte soit la forme complète (« je broie »), soit seulement la conjugaison
-// (« broie ») quand le pronom est déjà indiqué dans le tableau.
 function matches(userValue, expected) {
   const given = normalize(userValue);
   const full = normalize(expected);
-  const withoutPronoun = full.replace(/^(je|j'|tu|il|elle|on|nous|vous|ils|elles)\s*/i, "");
+  const withoutPronoun = full.replace(
+    /^(je|j'|tu|il|elle|on|nous|vous|ils|elles)\s*/i,
+    ""
+  );
   return given === full || given === withoutPronoun;
 }
 
@@ -134,34 +258,43 @@ function isFormList(value) {
   );
 }
 
-// Convertit les temps et modes reçus en une liste uniforme de tableaux.
 function getTables(verb, moodFilter = "") {
   const moods = data[verb]?.moods || {};
   const result = [];
+
   for (const [mood, tenses] of Object.entries(moods)) {
     if (moodFilter && mood !== moodFilter) continue;
     if (!tenses || typeof tenses !== "object") continue;
+
     for (const [tense, forms] of Object.entries(tenses)) {
       if (isFormList(forms)) {
-        result.push({ mood, tense, forms: forms.map(f =>
-          typeof f === "string" ? f : (f.form || f.text || JSON.stringify(f))
-        )});
+        result.push({
+          mood,
+          tense,
+          forms: forms.map(form =>
+            typeof form === "string"
+              ? form
+              : (form.form || form.text || JSON.stringify(form))
+          )
+        });
       }
     }
   }
+
   return result;
 }
 
 function fillSelect(select, values) {
-  select.innerHTML = values.map(v =>
-    `<option value="${safeText(v.value)}">${safeText(v.label)}</option>`
+  select.innerHTML = values.map(value =>
+    `<option value="${safeText(value.value)}">${safeText(value.label)}</option>`
   ).join("");
 }
 
 function setupSelectors() {
   for (const id of ["viewVerb", "exerciseVerb"]) {
-    fillSelect($(id), VERBS.map(v => ({ value: v, label: v })));
+    fillSelect($(id), VERBS.map(verb => ({ value: verb, label: verb })));
   }
+
   $("viewVerb").addEventListener("change", renderView);
   $("viewMood").addEventListener("change", renderView);
   $("exerciseVerb").addEventListener("change", setupExerciseTenses);
@@ -170,100 +303,151 @@ function setupSelectors() {
   $("correctButton").addEventListener("click", correctExercise);
   $("newQuestion").addEventListener("click", newQuestion);
   $("checkQuiz").addEventListener("click", checkQuiz);
-  $("quizAnswer").addEventListener("keydown", e => {
-    if (e.key === "Enter") checkQuiz();
+
+  $("quizAnswer").addEventListener("keydown", event => {
+    if (event.key === "Enter") checkQuiz();
   });
 
-  fillSelect($("viewMood"), [{ value: "", label: "Tous les modes" }]);
-  const moods = [...new Set(VERBS.flatMap(v => Object.keys(data[v]?.moods || {})))];
+  const moods = [...new Set(
+    VERBS.flatMap(verb => Object.keys(data[verb]?.moods || {}))
+  )];
+
   fillSelect($("viewMood"), [
     { value: "", label: "Tous les modes" },
-    ...moods.map(m => ({ value: m, label: m }))
+    ...moods.map(mood => ({ value: mood, label: mood }))
   ]);
+
+  fillSelect($("exerciseMood"), [
+    { value: "", label: "Tous les modes" },
+    ...moods.map(mood => ({ value: mood, label: mood }))
+  ]);
+
   setupExerciseTenses();
 }
 
 function renderView() {
   const verb = $("viewVerb").value;
   const tables = getTables(verb, $("viewMood").value);
-  $("allTables").innerHTML = tables.length ? tables.map(t => `
-    <h3>${safeText(t.mood)} — ${safeText(t.tense)}</h3>
-    <div class="table-wrap"><table>
-      <tbody>${t.forms.map((form, i) => `
-        <tr><th>${safeText(PERSONS[i] || `Forme ${i + 1}`)}</th>
-            <td>${safeText(form)}</td></tr>`).join("")}
-      </tbody>
-    </table></div>`).join("") : "<p>Aucune conjugaison reçue pour ce choix.</p>";
+
+  $("allTables").innerHTML = tables.length
+    ? tables.map(table => `
+        <h3>${safeText(table.mood)} — ${safeText(table.tense)}</h3>
+        <div class="table-wrap">
+          <table><tbody>
+            ${table.forms.map((form, index) => `
+              <tr>
+                <th>${safeText(PERSONS[index] || `Forme ${index + 1}`)}</th>
+                <td>${safeText(form)}</td>
+              </tr>
+            `).join("")}
+          </tbody></table>
+        </div>
+      `).join("")
+    : "<p>Aucune conjugaison reçue pour ce choix.</p>";
 }
 
 function setupExerciseTenses() {
   const tables = getTables($("exerciseVerb").value, $("exerciseMood").value);
-  fillSelect($("exerciseTense"), tables.map(t => ({
-    value: `${t.mood}|||${t.tense}`, label: `${t.mood} — ${t.tense}`
+
+  fillSelect($("exerciseTense"), tables.map(table => ({
+    value: `${table.mood}|||${table.tense}`,
+    label: `${table.mood} — ${table.tense}`
   })));
+
   renderExercise();
 }
 
 function selectedExerciseTable() {
-  const [mood, tense] = $("exerciseTense").value.split("|||");
-  return getTables($("exerciseVerb").value, mood).find(t => t.tense === tense);
+  const selection = $("exerciseTense").value;
+  if (!selection) return null;
+
+  const [mood, tense] = selection.split("|||");
+  return getTables($("exerciseVerb").value, mood)
+    .find(table => table.tense === tense);
 }
 
 function renderExercise() {
-  const t = selectedExerciseTable();
-  if (!t) {
+  const table = selectedExerciseTable();
+
+  if (!table) {
     $("exerciseTable").innerHTML = "<p>Aucun tableau disponible.</p>";
     return;
   }
+
   $("exerciseResult").textContent = "";
   $("exerciseTable").innerHTML = `
-    <h3>${safeText(t.mood)} — ${safeText(t.tense)}</h3>
-    <div class="table-wrap"><table><tbody>
-      ${t.forms.map((_, i) => `
-        <tr><th>${safeText(PERSONS[i] || `Forme ${i + 1}`)}</th>
-        <td><input data-index="${i}" aria-label="Réponse ${i + 1}" type="text"></td></tr>
-      `).join("")}
-    </tbody></table></div>`;
+    <h3>${safeText(table.mood)} — ${safeText(table.tense)}</h3>
+    <div class="table-wrap">
+      <table><tbody>
+        ${table.forms.map((_, index) => `
+          <tr>
+            <th>${safeText(PERSONS[index] || `Forme ${index + 1}`)}</th>
+            <td><input data-index="${index}" aria-label="Réponse ${index + 1}" type="text"></td>
+          </tr>
+        `).join("")}
+      </tbody></table>
+    </div>
+  `;
 }
 
 function correctExercise() {
-  const t = selectedExerciseTable();
-  if (!t) return;
+  const table = selectedExerciseTable();
+  if (!table) return;
+
   let score = 0;
+
   $("exerciseTable").querySelectorAll("input").forEach(input => {
-    const expected = t.forms[Number(input.dataset.index)] || "";
-    const ok = matches(input.value, expected);
-    input.classList.toggle("correct", ok);
-    input.classList.toggle("incorrect", !ok);
-    if (ok) score++;
+    const expected = table.forms[Number(input.dataset.index)] || "";
+    const isCorrect = matches(input.value, expected);
+
+    input.classList.toggle("correct", isCorrect);
+    input.classList.toggle("incorrect", !isCorrect);
+    input.title = `Réponse attendue : ${expected}`;
+
+    if (isCorrect) score++;
   });
+
   $("exerciseResult").textContent =
-    `Résultat : ${score} sur ${t.forms.length}. Les réponses attendues sont affichées ci-dessous.`;
-  $("exerciseTable").querySelectorAll("input").forEach(input => {
-    const expected = t.forms[Number(input.dataset.index)] || "";
-    input.title = `Réponse : ${expected}`;
-  });
+    `Résultat : ${score} sur ${table.forms.length}. Passe la souris sur une case pour voir la réponse attendue.`;
 }
 
 function getAllQuizItems() {
   const items = [];
+
   for (const verb of VERBS) {
     for (const table of getTables(verb)) {
-      table.forms.forEach((form, index) => {
-        if (form) items.push({ verb, mood: table.mood, tense: table.tense,
-          person: PERSONS[index] || `forme ${index + 1}`, answer: form });
+      table.forms.forEach((answer, index) => {
+        if (answer) {
+          items.push({
+            verb,
+            mood: table.mood,
+            tense: table.tense,
+            person: PERSONS[index] || `forme ${index + 1}`,
+            answer
+          });
+        }
       });
     }
   }
+
   return items;
 }
 
 function newQuestion() {
   const items = getAllQuizItems();
-  if (!items.length) return;
+
+  if (!items.length) {
+    $("quizResult").textContent = "Les questions ne sont pas encore disponibles.";
+    return;
+  }
+
   quizItem = items[Math.floor(Math.random() * items.length)];
-  $("quizQuestion").textContent =
-    `Verbe : ${quizItem.verb} · Mode : ${quizItem.mood} · Temps : ${quizItem.tense} · Personne : ${quizItem.person}`;
+
+  $("quizVerb").textContent = quizItem.verb;
+  $("quizMood").textContent = quizItem.mood;
+  $("quizTense").textContent = quizItem.tense;
+  $("quizPerson").textContent = quizItem.person;
+
   $("quizAnswer").value = "";
   $("quizAnswer").className = "";
   $("quizResult").textContent = "";
@@ -272,29 +456,44 @@ function newQuestion() {
 
 function checkQuiz() {
   if (!quizItem) return;
-  const ok = matches($("quizAnswer").value, quizItem.answer);
-  $("quizAnswer").className = ok ? "correct" : "incorrect";
-  $("quizResult").textContent = ok
-    ? "Bravo, c’est correct !"
-    : `Essaie encore. Réponse attendue : ${quizItem.answer}`;
+
+  const isCorrect = matches($("quizAnswer").value, quizItem.answer);
+  $("quizAnswer").className = isCorrect ? "correct" : "incorrect";
+  $("quizResult").textContent = isCorrect
+    ? "Bravo, c’est correct ! 🎉"
+    : `Essaie encore. La réponse attendue est : ${quizItem.answer}`;
 }
 
 async function loadVerb(verb) {
-  const cached = localStorage.getItem(`conjugaison-${verb}`);
+  const cacheKey = `conjugaison-${verb}`;
+  const cached = localStorage.getItem(cacheKey);
+
   if (cached) {
-    try { return JSON.parse(cached); } catch { localStorage.removeItem(`conjugaison-${verb}`); }
+    try {
+      return JSON.parse(cached);
+    } catch {
+      localStorage.removeItem(cacheKey);
+    }
   }
+
   const response = await fetch(API + encodeURIComponent(verb));
   if (!response.ok) throw new Error(`${verb} : erreur HTTP ${response.status}`);
+
   const result = await response.json();
-  if (!result.moods) throw new Error(`Format de réponse inattendu pour « ${verb} »`);
-  localStorage.setItem(`conjugaison-${verb}`, JSON.stringify(result));
+  if (!result.moods) {
+    throw new Error(`Format de réponse inattendu pour « ${verb} »`);
+  }
+
+  localStorage.setItem(cacheKey, JSON.stringify(result));
   return result;
 }
 
 (async function init() {
   try {
-    const results = await Promise.all(VERBS.map(async verb => [verb, await loadVerb(verb)]));
+    const results = await Promise.all(
+      VERBS.map(async verb => [verb, await loadVerb(verb)])
+    );
+
     data = Object.fromEntries(results);
     setupSelectors();
     renderView();

@@ -3,761 +3,307 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Quiz Ferrari</title>
+  <title>Je révise les verbes</title>
   <style>
     :root {
-      --rouge: #c62828;
-      --encre: #34383d;
-      --papier: rgba(255, 253, 248, .96);
-      --vert: #e0f1e2;
-      --vert-encre: #316b43;
-      --erreur: #f5dfdc;
-      --erreur-encre: #8d463b;
+      font-family: system-ui, sans-serif;
+      color: #20243a;
+      background: #f3f5fb;
     }
-
-    * { box-sizing: border-box; }
-
-    body {
-      min-height: 100vh;
-      margin: 0;
-      padding: 18px;
-      display: grid;
-      place-items: center;
-      color: var(--encre);
-      background:
-        radial-gradient(circle at 12% 8%, rgba(255,218,172,.9), transparent 30%),
-        linear-gradient(145deg, #f8efe2, #dce5eb);
-      font-family: "Avenir Next", Avenir, system-ui, sans-serif;
-      transition: background .4s ease;
+    body { max-width: 1050px; margin: auto; padding: 24px; }
+    h1, h2, h3 { color: #343c80; }
+    button, select, input {
+      font: inherit; padding: 9px 12px; border: 1px solid #c9cde0;
+      border-radius: 8px; background: white;
     }
-
-    body.avec-photo {
-      background-position: center;
-      background-size: cover;
-      background-attachment: fixed;
-    }
-
-    .page { width: min(820px, 100%); }
-
-    .logo-ferrari {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      min-width: 90px;
-      padding: 7px 10px;
-      border: 2px solid #d5ac3d;
-      border-radius: 10px 10px 17px 17px;
-      color: #233d2d;
-      background: linear-gradient(180deg, #fff5c9, #e9c64b);
-      box-shadow: 0 5px 12px rgba(0,0,0,.15);
-      font-size: .72rem;
-      font-weight: 1000;
-      letter-spacing: .08em;
-    }
-
-    .logo-ferrari .cheval { font-size: 1.15rem; }
-
-    .entete-logo {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 12px;
-    }
-
-    .panneau {
-      border: 1px solid rgba(255,255,255,.9);
-      border-radius: 26px;
-      background: var(--papier);
-      box-shadow: 0 18px 45px rgba(45,40,35,.2);
-      backdrop-filter: blur(12px);
-    }
-
-    .accueil {
-      position: relative;
-      width: 100%;
-      padding: clamp(22px, 5vw, 40px);
-      overflow: hidden;
-      text-align: center;
-    }
-
-    .accueil::before {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto;
-      height: 9px;
-      background: linear-gradient(90deg, #16843b 0 33%, #fff 33% 66%, #d52b2b 66%);
-    }
-
-    .accueil h1 {
-      margin: 5px 0 8px;
-      font-size: clamp(1.7rem, 6vw, 2.5rem);
-    }
-
-    .intro {
-      max-width: 560px;
-      margin: 0 auto 23px;
-      line-height: 1.6;
-    }
-
-    .choix-categories {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 13px;
-    }
-
-    .categorie-bouton {
-      min-height: 150px;
-      padding: 17px 12px;
-      border: 2px solid #eee4d8;
-      border-radius: 20px;
-      color: var(--encre);
-      background: linear-gradient(145deg, rgba(255,255,255,.97), rgba(255,244,228,.94));
-      font: inherit;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
-    }
-
-    .categorie-bouton:hover {
-      transform: translateY(-3px);
-      border-color: var(--rouge);
-      box-shadow: 0 10px 20px rgba(132,45,36,.12);
-    }
-
-    .categorie-bouton .icone {
-      display: block;
-      margin-bottom: 10px;
-      font-size: 2rem;
-    }
-
-    .categorie-bouton small {
-      display: block;
-      margin-top: 6px;
-      font-weight: 500;
-      opacity: .75;
-    }
-
-    .decorations {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      margin-top: 22px;
-      padding-top: 15px;
-      border-top: 1px solid #eee3d7;
-    }
-
-    .decorations img {
-      width: min(42%, 230px);
-      height: 92px;
-      border-radius: 14px;
-      object-fit: cover;
-      box-shadow: 0 5px 16px rgba(0,0,0,.14);
-    }
-
-    .quiz { display: none; }
-    .quiz.visible { display: block; }
-
-    .quiz-entete {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .titre-quiz {
-      margin: 0;
-      font-size: clamp(1.1rem, 4vw, 1.65rem);
-    }
-
-    .outils-entete {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .compteur {
-      padding: 8px 11px;
-      border-radius: 999px;
-      background: rgba(255,255,255,.9);
-      font-size: .9rem;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-
-    .bouton-menu {
-      padding: 9px 12px;
-      border: 1px solid rgba(255,255,255,.8);
-      border-radius: 999px;
-      color: var(--encre);
-      background: rgba(255,255,255,.9);
-      font: inherit;
-      font-size: .88rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .progression {
-      height: 8px;
-      margin-bottom: 13px;
-      overflow: hidden;
-      border-radius: 999px;
-      background: rgba(50,50,50,.12);
-    }
-
-    #barre {
-      width: 0;
-      height: 100%;
-      border-radius: inherit;
-      background: var(--rouge);
-      transition: width .25s ease;
-    }
-
-    .carte-question {
-      min-height: 420px;
-      padding: clamp(20px, 5vw, 36px);
-      overflow: hidden;
-    }
-
-    .logos-question {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .etiquette {
-      display: inline-block;
-      padding: 5px 10px;
-      border-radius: 999px;
-      color: #773c2d;
-      background: #f4e3d4;
-      font-size: .8rem;
-      font-weight: 800;
-      text-transform: uppercase;
-    }
-
-    #question {
-      margin: 5px 0 20px;
-      font-size: clamp(1.15rem, 4vw, 1.55rem);
-      line-height: 1.4;
-    }
-
-    #reponses {
-      display: grid;
-      gap: 10px;
-    }
-
-    .reponse {
-      width: 100%;
-      min-height: 52px;
-      padding: 12px 15px;
-      border: 2px solid #e8e3dc;
-      border-radius: 15px;
-      color: var(--encre);
-      background: rgba(255,255,255,.97);
-      font: inherit;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .reponse:hover { border-color: var(--rouge); }
-    .reponse:disabled { cursor: default; opacity: 1; }
-
-    .reponse.correcte {
-      border-color: #84b692;
-      color: var(--vert-encre);
-      background: var(--vert);
-    }
-
-    .reponse.fausse {
-      border-color: #d6a49c;
-      color: var(--erreur-encre);
-      background: var(--erreur);
-    }
-
-    #correction {
-      display: none;
-      margin-top: 15px;
-      padding: 13px;
-      border-left: 4px solid var(--rouge);
-      border-radius: 8px;
-      background: #faf4ed;
-      line-height: 1.5;
-    }
-
-    #correction.visible { display: block; }
-
-    #suivant {
-      display: none;
-      width: 100%;
-      margin-top: 15px;
-      padding: 13px;
-      border: 0;
-      border-radius: 999px;
-      color: white;
-      background: var(--rouge);
-      font: inherit;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    #suivant.visible { display: block; }
-
-    #fin {
-      display: none;
-      padding: 25px 10px;
-      text-align: center;
-    }
-
-    #fin.visible { display: block; }
-
-    .logo-bas {
-      display: flex;
-      justify-content: center;
-      margin-top: 15px;
-    }
-
-    @media (max-width: 620px) {
-      body { padding: 10px; }
-      .choix-categories { grid-template-columns: 1fr; }
-      .categorie-bouton { min-height: 105px; }
-      .decorations img { height: 72px; }
-      .quiz-entete { align-items: flex-start; }
-      .compteur { font-size: .78rem; }
-      .bouton-menu { font-size: .78rem; }
-      .carte-question { min-height: 390px; }
-    }
+    button { cursor: pointer; background: #424db0; color: white; border: 0; }
+    button:hover { background: #303a91; }
+    .menu, .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+    .menu button { min-height: 60px; flex: 1 1 230px; }
+    section { background: white; padding: 20px; border-radius: 14px; margin: 18px 0; }
+    .hidden { display: none; }
+    .status { padding: 12px; background: #eef0ff; border-radius: 8px; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0 24px; }
+    th, td { padding: 9px; border: 1px solid #dfe2ed; text-align: left; }
+    th { background: #f0f1fa; }
+    td input { width: min(100%, 340px); box-sizing: border-box; }
+    .correct { background: #e4f7e9; }
+    .incorrect { background: #ffebeb; }
+    .answer { font-weight: 600; }
+    .muted { color: #62677b; }
+    #quizQuestion { font-size: 1.2rem; font-weight: 650; }
   </style>
 </head>
 <body>
-  <main class="page">
-    <div class="entete-logo">
-      <div class="logo-ferrari" role="img" aria-label="Logo inspiré de Ferrari">
-        <span class="cheval">🐎</span><span>FERRARI</span>
-      </div>
+  <h1>Je révise les verbes</h1>
+  <p>Verbes : broyer, conclure, créer, croître, cueillir, envoyer, jeter et mourir.</p>
+  <p id="status" class="status">Chargement des conjugaisons…</p>
+
+  <nav class="menu" aria-label="Choisir une activité">
+    <button onclick="showSection('consultation')">1. Voir les tableaux de verbes</button>
+    <button onclick="showSection('exercise')">2. Compléter un tableau</button>
+    <button onclick="showSection('quiz')">3. Questions au hasard</button>
+  </nav>
+
+  <section id="consultation" class="hidden">
+    <h2>Tableaux de conjugaison</h2>
+    <div class="controls">
+      <label>Verbe :
+        <select id="viewVerb"></select>
+      </label>
+      <label>Mode :
+        <select id="viewMood"></select>
+      </label>
     </div>
+    <div id="allTables"></div>
+  </section>
 
-    <section class="accueil panneau" id="accueil">
-      <h1>Le grand quiz Ferrari 🏁</h1>
-      <p class="intro">
-        Choisissez votre thème et testez vos connaissances sur les voitures,
-        les pilotes, les responsables et les courses de Ferrari.
-      </p>
+  <section id="exercise" class="hidden">
+    <h2>À toi de compléter</h2>
+    <p class="muted">Écris la conjugaison complète dans chaque case, puis clique sur « Corriger ».</p>
+    <div class="controls">
+      <label>Verbe :
+        <select id="exerciseVerb"></select>
+      </label>
+      <label>Mode :
+        <select id="exerciseMood"></select>
+      </label>
+      <label>Temps :
+        <select id="exerciseTense"></select>
+      </label>
+    </div>
+    <div id="exerciseTable"></div>
+    <button id="correctButton">Corriger</button>
+    <p id="exerciseResult" aria-live="polite"></p>
+  </section>
 
-      <div class="choix-categories">
-        <button class="categorie-bouton" data-categorie="modeles" type="button">
-          <span class="icone">🏎️</span>
-          Modèles de voitures
-          <small>Les Ferrari de route et leurs caractéristiques</small>
-        </button>
+  <section id="quiz" class="hidden">
+    <h2>Question au hasard</h2>
+    <p id="quizQuestion">Clique sur « Nouvelle question » pour commencer.</p>
+    <input id="quizAnswer" type="text" placeholder="Écris ta réponse" autocomplete="off">
+    <button id="checkQuiz">Vérifier</button>
+    <button id="newQuestion">Nouvelle question</button>
+    <p id="quizResult" aria-live="polite"></p>
+  </section>
 
-        <button class="categorie-bouton" data-categorie="pilotes" type="button">
-          <span class="icone">🏆</span>
-          Pilotes et responsables
-          <small>Les pilotes et les dirigeants de la Scuderia</small>
-        </button>
+  <footer class="muted">
+    Données de conjugaison : <a href="https://github.com/MyFrenchLLC/french-conjugation-api" target="_blank" rel="noreferrer">API My-French</a>.
+  </footer>
 
-        <button class="categorie-bouton" data-categorie="courses" type="button">
-          <span class="icone">🏁</span>
-          Courses
-          <small>Grands Prix et résultats de Ferrari</small>
-        </button>
-      </div>
+<script>
+const VERBS = ["broyer", "conclure", "créer", "croître", "cueillir", "envoyer", "jeter", "mourir"];
+const API = "https://conjugaison.my-french.com/api-public.php?v=";
+const PERSONS = ["je", "tu", "il/elle/on", "nous", "vous", "ils/elles"];
+let data = {};
+let quizItem = null;
 
-      <div class="decorations">
-        <img
-          src="https://images.unsplash.com/photo-1592198084033-aade902d1aae?auto=format&fit=crop&w=900&q=82"
-          alt="Voiture de sport rouge dans un décor ensoleillé"
-          loading="lazy">
-        <div class="logo-ferrari" role="img" aria-label="Logo inspiré de Ferrari">
-          <span class="cheval">🐎</span><span>FERRARI</span>
-        </div>
-        <img
-          src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=82"
-          alt="Voiture de sport photographiée sur la route"
-          loading="lazy">
-      </div>
-    </section>
+const $ = id => document.getElementById(id);
 
-    <section class="quiz" id="quiz">
-      <header class="quiz-entete">
-        <h1 class="titre-quiz" id="titreCategorie">Quiz Ferrari</h1>
-        <div class="outils-entete">
-          <div class="compteur">
-            <span id="numero">1</span>/<span id="total">10</span>
-            · <span id="score">0</span> point(s)
-          </div>
-          <button class="bouton-menu" id="retourMenu" type="button">Menu</button>
-        </div>
-      </header>
+function showSection(id) {
+  document.querySelectorAll("main section, body > section").forEach(s => s.classList.add("hidden"));
+  $(id).classList.remove("hidden");
+}
 
-      <div class="progression"><div id="barre"></div></div>
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch])
+  );
+}
 
-      <section class="carte-question panneau">
-        <div id="contenu">
-          <div class="logos-question">
-            <span class="etiquette" id="etiquette"></span>
-            <div class="logo-ferrari" role="img" aria-label="Logo inspiré de Ferrari">
-              <span class="cheval">🐎</span><span>FERRARI</span>
-            </div>
-          </div>
+function normalize(value) {
+  return String(value || "")
+    .toLocaleLowerCase("fr")
+    .trim()
+    .replace(/[’‘`]/g, "'")
+    .replace(/\s+/g, " ");
+}
 
-          <h2 id="question"></h2>
-          <div id="reponses"></div>
-          <div id="correction" role="status"></div>
-          <button id="suivant" type="button">Continuer</button>
-        </div>
+// Accepte soit la forme complète (« je broie »), soit seulement la conjugaison
+// (« broie ») quand le pronom est déjà indiqué dans le tableau.
+function matches(userValue, expected) {
+  const given = normalize(userValue);
+  const full = normalize(expected);
+  const withoutPronoun = full.replace(/^(je|j'|tu|il|elle|on|nous|vous|ils|elles)\s*/i, "");
+  return given === full || given === withoutPronoun;
+}
 
-        <div id="fin">
-          <h2>Quiz terminé !</h2>
-          <p>Choisissez un autre thème pour continuer</p>
-          <button class="bouton-menu" id="retourFin" type="button">Choisir un autre thème</button>
-          <div class="logo-bas">
-            <div class="logo-ferrari" role="img" aria-label="Logo inspiré de Ferrari">
-              <span class="cheval">🐎</span><span>FERRARI</span>
-            </div>
-          </div>
-        </div>
-      </section>
-    </section>
-  </main>
+function isFormList(value) {
+  return Array.isArray(value) && value.every(item =>
+    typeof item === "string" || (item && typeof item === "object")
+  );
+}
 
-  <script>
-    "use strict";
-
-    const IMAGE_FERRARI =
-      "https://images.unsplash.com/photo-1592198084033-aade902d1aae?auto=format&fit=crop&w=1600&q=82";
-    const IMAGE_COURSE =
-      "https://images.unsplash.com/photo-1532906619279-a4b7267faa5a?auto=format&fit=crop&w=1600&q=82";
-
-    const QUESTIONS = {
-      modeles: [
-        {
-          question: "Est-ce que le vollant de la Ferrari Luce a le volant parfaitement rond ? Ou il est peut-être un peu droit en bas?",
-          reponses: ["Il est completement rond", "Non, il est droit en bas"],
-          bonne: 1,
-          image: IMAGE_FERRARI
-        },
-        {
-          question: "Le toit de la Ferrari Amalfi spider se plie en combien lorsqu'il se met dans le compartiment arrière?",
-          reponses: ["2", "3", "4", "5"],
-          bonne: 1,
-          image: IMAGE_FERRARI
-        },
-        {
-          question: "La Ferrari 849 Testarossa a quoi comme type de moteur??",
-          reponses: ["V12", "V6", "V10", "V8"],
-          bonne: 3,
-          image: IMAGE_FERRARI
-        },
-        {
-          question: "Combien de chevaux a la Ferrari 849 Testarossa?",
-          reponses: ["1050cv", "1200cv", "620cv", "830cv"],
-          bonne: 0,
-          image: IMAGE_FERRARI
-        },
-        {
-          question: "Quel type de porte a la Ferrari Enzo?",
-          reponses: ["porte antsgoniste", "porte papillon", "porte normale", "porte élytre"],
-          bonne: 3,
-          image: IMAGE_FERRARI
-        },
-        {
-          question: "Combien de places a la Ferrari Daytona SP3?",
-          reponses: ["1 place", "2 places", "3 places", "4 places ou plus"],
-          bonne: 1,
-          image: IMAGE_FERRARI
-        },
-        {
-          question: "Quelle a été la première voiture crée par la fameuse marque de supercars Ferrari?",
-          reponses: ["Ferrari 125 S", "Ferrari 159 S", "The Ferrari 125 S"],
-          bonne: 0,
-          image: IMAGE_FERRARI
-        },
-        {
-          question: "Quelle est la puissance de la première Ferrari?(elle est en kW donc kilowatts)",
-          reponses: ["80kW", "68kW", "87kW", "90kW"],
-          bonne: 2,
-          image: IMAGE_FERRARI
-        },
-        {
-          question: "La Ferrari 296 spéciale a elle une vitre transparente à l'arrière laissant voir le moteur?",
-          reponses: ["oui", "non"],
-          bonne: 0,
-          image: IMAGE_FERRARI
-        },
-        {
-          question: "La Ferrari 159 S a-elle des fenêtres?",
-          reponses: ["oui, elle a 2 fenêtres", "non, elle est complétement decouverte en haut"],
-          bonne: 1,
-          image: IMAGE_FERRARI
-        }
-      ],
-
-      pilotes: [
-        {
-          question: "Quelle de ces phrases a dit Charles Leclerc quand il etait encore un enfant?",
-          reponses: [
-            "\"When I was little, my dream was to become an F1 driver, because I used to watch it on TV with my parents.\"",
-            "\"Ever since I was a kid, my most heartfelt dream was to be able to drive the red car and I’ve managed to make it come true.\"",
-            "\"Ever since I was a child, my biggest dream was to drive a Ferrari.\""
-          ],
-          bonne: 1,
-          image: IMAGE_COURSE
-        },
-        {
-          question: "En quelle année est né Charles Leclerc?",
-          reponses: ["2000", "2002", "1997", "1998"],
-          bonne: 2,
-          image: IMAGE_COURSE
-        },
-        {
-          question: "Est ce que Charles leclerc fait la taille du papa de Yohan Bessire?",
-          reponses: ["oui", "non"],
-          bonne: 0,
-          image: IMAGE_COURSE
-        },
-        {
-          question: "Charles Leclerc est déjà arrivé au podium avec une autre compagnie?",
-          reponses: ["oui, quelques fois", "non, aucune fois"],
-          bonne: 1,
-          image: IMAGE_COURSE
-        },
-        {
-          question: "Lewis Hamilton est plus agé que t freres et ta soeur? Il est né en quelle année?",
-          reponses: ["1985", "1995", "1990", "1987"],
-          bonne: 0,
-          image: IMAGE_COURSE
-        },
-        {
-          question: "Lewis Hamilton est arrivé au podium plus de 200 fois??",
-          reponses: ["oui", "non"],
-          bonne: 0,
-          image: IMAGE_COURSE
-        },
-        {
-          question: "Lewis Hamilton a déjà gagné combien de titres de champion mondiales?",
-          reponses: ["4", "7", "5", "6"],
-          bonne: 1,
-          image: IMAGE_COURSE
-        },
-        {
-          question: "Où Frédéric Vasseur a fait l'École Supérieure des Techniques Aéronautiques et de Construction Automobile en 1995?",
-          reponses: ["Suisse", "alemagne", "France", "Autriche"],
-          bonne: 2,
-          image: IMAGE_COURSE
-        },
-        {
-          question: "En quel mois est né Frédéric Vasseur?",
-          reponses: [
-            "en mai (COMME MOI ET TA MAMAN)",
-            "en avil(comme ma mereee)",
-            "en aout (comme Laurene et ton pereee)"
-          ],
-          bonne: 0,
-          image: IMAGE_COURSE
-        }
-      ],
-
-      courses: [
-        {
-          question: "Quand sera le prochain grand prix de Quatar?",
-          reponses: ["le 29 novembre", "le 30 novembre", "le 29 decembre"],
-          bonne: 0,
-          image: IMAGE_COURSE
-        },
-        {
-          question: "En quelles places sont restés Lewis Hamilton et Charles Leclerc dans le São Paulo grand prix ?",
-          reponses: ["4eme et 5eme", "8eme et 11eme", "9eme et 8eme"],
-          bonne: 2,
-          image: IMAGE_COURSE
-        },
-        {
-          question: "Au grand prix 2026 des États-Unis, qui est resté en deuxième place?",
-          reponses: ["Lewis Hamilton", "Charles Leclerc"],
-          bonne: 1,
-          image: IMAGE_COURSE
-        },
-        {
-          question: "Au Barcelona-Cataluña grand prix, un des deux pilotes de Ferrari est fini en première place?",
-          reponses: ["oui", "non"],
-          bonne: 0,
-          image: IMAGE_COURSE
-        },
-        {
-          question: "Quelle était la vélocité maximale de Lewis Hamilton dans le grand prix d'Italie?",
-          reponses: ["289.748km/h", "294.794km/h", "333.100km/h"],
-          bonne: 2,
-          image: IMAGE_COURSE
-        }
-      ]
-    };
-
-    const NOMS_CATEGORIES = {
-      modeles: "Modèles de voitures",
-      pilotes: "Pilotes et responsables",
-      courses: "Courses"
-    };
-
-    let categorieActive = "";
-    let indexQuestion = 0;
-    let score = 0;
-    let correctionAffichee = false;
-
-    const accueil = document.getElementById("accueil");
-    const quiz = document.getElementById("quiz");
-    const titreCategorie = document.getElementById("titreCategorie");
-    const numero = document.getElementById("numero");
-    const total = document.getElementById("total");
-    const scoreElement = document.getElementById("score");
-    const barre = document.getElementById("barre");
-    const etiquette = document.getElementById("etiquette");
-    const questionElement = document.getElementById("question");
-    const reponsesElement = document.getElementById("reponses");
-    const correctionElement = document.getElementById("correction");
-    const boutonSuivant = document.getElementById("suivant");
-    const contenu = document.getElementById("contenu");
-    const fin = document.getElementById("fin");
-
-    function afficherFond(image) {
-      if (!image) {
-        document.body.classList.remove("avec-photo");
-        document.body.style.backgroundImage = "";
-        return;
+// Convertit les temps et modes reçus en une liste uniforme de tableaux.
+function getTables(verb, moodFilter = "") {
+  const moods = data[verb]?.moods || {};
+  const result = [];
+  for (const [mood, tenses] of Object.entries(moods)) {
+    if (moodFilter && mood !== moodFilter) continue;
+    if (!tenses || typeof tenses !== "object") continue;
+    for (const [tense, forms] of Object.entries(tenses)) {
+      if (isFormList(forms)) {
+        result.push({ mood, tense, forms: forms.map(f =>
+          typeof f === "string" ? f : (f.form || f.text || JSON.stringify(f))
+        )});
       }
-
-      document.body.classList.add("avec-photo");
-      document.body.style.backgroundImage =
-        `linear-gradient(rgba(247,241,231,.58), rgba(247,241,231,.58)), url("${image}")`;
     }
+  }
+  return result;
+}
 
-    function ouvrirCategorie(categorie) {
-      categorieActive = categorie;
-      indexQuestion = 0;
-      score = 0;
-      accueil.hidden = true;
-      quiz.classList.add("visible");
-      titreCategorie.textContent = NOMS_CATEGORIES[categorie];
-      afficherQuestion();
-    }
+function fillSelect(select, values) {
+  select.innerHTML = values.map(v =>
+    `<option value="${safeText(v.value)}">${safeText(v.label)}</option>`
+  ).join("");
+}
 
-    function afficherQuestion() {
-      const liste = QUESTIONS[categorieActive];
+function setupSelectors() {
+  for (const id of ["viewVerb", "exerciseVerb"]) {
+    fillSelect($(id), VERBS.map(v => ({ value: v, label: v })));
+  }
+  $("viewVerb").addEventListener("change", renderView);
+  $("viewMood").addEventListener("change", renderView);
+  $("exerciseVerb").addEventListener("change", setupExerciseTenses);
+  $("exerciseMood").addEventListener("change", setupExerciseTenses);
+  $("exerciseTense").addEventListener("change", renderExercise);
+  $("correctButton").addEventListener("click", correctExercise);
+  $("newQuestion").addEventListener("click", newQuestion);
+  $("checkQuiz").addEventListener("click", checkQuiz);
+  $("quizAnswer").addEventListener("keydown", e => {
+    if (e.key === "Enter") checkQuiz();
+  });
 
-      if (indexQuestion >= liste.length) {
-        afficherFin();
-        return;
-      }
+  fillSelect($("viewMood"), [{ value: "", label: "Tous les modes" }]);
+  const moods = [...new Set(VERBS.flatMap(v => Object.keys(data[v]?.moods || {})))];
+  fillSelect($("viewMood"), [
+    { value: "", label: "Tous les modes" },
+    ...moods.map(m => ({ value: m, label: m }))
+  ]);
+  setupExerciseTenses();
+}
 
-      correctionAffichee = false;
-      const element = liste[indexQuestion];
+function renderView() {
+  const verb = $("viewVerb").value;
+  const tables = getTables(verb, $("viewMood").value);
+  $("allTables").innerHTML = tables.length ? tables.map(t => `
+    <h3>${safeText(t.mood)} — ${safeText(t.tense)}</h3>
+    <div class="table-wrap"><table>
+      <tbody>${t.forms.map((form, i) => `
+        <tr><th>${safeText(PERSONS[i] || `Forme ${i + 1}`)}</th>
+            <td>${safeText(form)}</td></tr>`).join("")}
+      </tbody>
+    </table></div>`).join("") : "<p>Aucune conjugaison reçue pour ce choix.</p>";
+}
 
-      afficherFond(element.image);
-      contenu.style.display = "block";
-      fin.classList.remove("visible");
-      correctionElement.classList.remove("visible");
-      correctionElement.textContent = "";
-      boutonSuivant.classList.remove("visible");
+function setupExerciseTenses() {
+  const tables = getTables($("exerciseVerb").value, $("exerciseMood").value);
+  fillSelect($("exerciseTense"), tables.map(t => ({
+    value: `${t.mood}|||${t.tense}`, label: `${t.mood} — ${t.tense}`
+  })));
+  renderExercise();
+}
 
-      numero.textContent = String(indexQuestion + 1);
-      total.textContent = String(liste.length);
-      scoreElement.textContent = String(score);
-      barre.style.width = `${(indexQuestion / liste.length) * 100}%`;
-      etiquette.textContent = NOMS_CATEGORIES[categorieActive];
-      questionElement.textContent = element.question;
-      reponsesElement.replaceChildren();
+function selectedExerciseTable() {
+  const [mood, tense] = $("exerciseTense").value.split("|||");
+  return getTables($("exerciseVerb").value, mood).find(t => t.tense === tense);
+}
 
-      element.reponses.forEach((texte, choix) => {
-        const bouton = document.createElement("button");
-        bouton.type = "button";
-        bouton.className = "reponse";
-        bouton.textContent = texte;
+function renderExercise() {
+  const t = selectedExerciseTable();
+  if (!t) {
+    $("exerciseTable").innerHTML = "<p>Aucun tableau disponible.</p>";
+    return;
+  }
+  $("exerciseResult").textContent = "";
+  $("exerciseTable").innerHTML = `
+    <h3>${safeText(t.mood)} — ${safeText(t.tense)}</h3>
+    <div class="table-wrap"><table><tbody>
+      ${t.forms.map((_, i) => `
+        <tr><th>${safeText(PERSONS[i] || `Forme ${i + 1}`)}</th>
+        <td><input data-index="${i}" aria-label="Réponse ${i + 1}" type="text"></td></tr>
+      `).join("")}
+    </tbody></table></div>`;
+}
 
-        bouton.addEventListener("click", evenement => {
-          evenement.stopPropagation();
-          choisirReponse(choix);
-        });
+function correctExercise() {
+  const t = selectedExerciseTable();
+  if (!t) return;
+  let score = 0;
+  $("exerciseTable").querySelectorAll("input").forEach(input => {
+    const expected = t.forms[Number(input.dataset.index)] || "";
+    const ok = matches(input.value, expected);
+    input.classList.toggle("correct", ok);
+    input.classList.toggle("incorrect", !ok);
+    if (ok) score++;
+  });
+  $("exerciseResult").textContent =
+    `Résultat : ${score} sur ${t.forms.length}. Les réponses attendues sont affichées ci-dessous.`;
+  $("exerciseTable").querySelectorAll("input").forEach(input => {
+    const expected = t.forms[Number(input.dataset.index)] || "";
+    input.title = `Réponse : ${expected}`;
+  });
+}
 
-        reponsesElement.appendChild(bouton);
+function getAllQuizItems() {
+  const items = [];
+  for (const verb of VERBS) {
+    for (const table of getTables(verb)) {
+      table.forms.forEach((form, index) => {
+        if (form) items.push({ verb, mood: table.mood, tense: table.tense,
+          person: PERSONS[index] || `forme ${index + 1}`, answer: form });
       });
     }
+  }
+  return items;
+}
 
-    function choisirReponse(choix) {
-      if (correctionAffichee) return;
-      correctionAffichee = true;
+function newQuestion() {
+  const items = getAllQuizItems();
+  if (!items.length) return;
+  quizItem = items[Math.floor(Math.random() * items.length)];
+  $("quizQuestion").textContent =
+    `Verbe : ${quizItem.verb} · Mode : ${quizItem.mood} · Temps : ${quizItem.tense} · Personne : ${quizItem.person}`;
+  $("quizAnswer").value = "";
+  $("quizAnswer").className = "";
+  $("quizResult").textContent = "";
+  $("quizAnswer").focus();
+}
 
-      const element = QUESTIONS[categorieActive][indexQuestion];
-      const boutons = [...reponsesElement.querySelectorAll(".reponse")];
+function checkQuiz() {
+  if (!quizItem) return;
+  const ok = matches($("quizAnswer").value, quizItem.answer);
+  $("quizAnswer").className = ok ? "correct" : "incorrect";
+  $("quizResult").textContent = ok
+    ? "Bravo, c’est correct !"
+    : `Essaie encore. Réponse attendue : ${quizItem.answer}`;
+}
 
-      boutons.forEach((bouton, index) => {
-        bouton.disabled = true;
+async function loadVerb(verb) {
+  const cached = localStorage.getItem(`conjugaison-${verb}`);
+  if (cached) {
+    try { return JSON.parse(cached); } catch { localStorage.removeItem(`conjugaison-${verb}`); }
+  }
+  const response = await fetch(API + encodeURIComponent(verb));
+  if (!response.ok) throw new Error(`${verb} : erreur HTTP ${response.status}`);
+  const result = await response.json();
+  if (!result.moods) throw new Error(`Format de réponse inattendu pour « ${verb} »`);
+  localStorage.setItem(`conjugaison-${verb}`, JSON.stringify(result));
+  return result;
+}
 
-        if (index === element.bonne) {
-          bouton.classList.add("correcte");
-        }
-
-        if (index === choix && choix !== element.bonne) {
-          bouton.classList.add("fausse");
-        }
-      });
-
-      if (choix === element.bonne) {
-        score++;
-        scoreElement.textContent = String(score);
-        correctionElement.textContent = "✅ Bonne réponse !";
-      } else {
-        correctionElement.textContent =
-          `❌ Mauvaise réponse. La bonne réponse est « ${element.reponses[element.bonne]} ».`;
-      }
-
-      correctionElement.classList.add("visible");
-      boutonSuivant.classList.add("visible");
-    }
-
-    function questionSuivante() {
-      if (!correctionAffichee) return;
-      indexQuestion++;
-      afficherQuestion();
-    }
-
-    function afficherFin() {
-      afficherFond("");
-      contenu.style.display = "none";
-      fin.classList.add("visible");
-      barre.style.width = "100%";
-    }
-
-    function retournerAuMenu() {
-      quiz.classList.remove("visible");
-      accueil.hidden = false;
-      afficherFond("");
-    }
-
-    document.querySelectorAll("[data-categorie]").forEach(bouton => {
-      bouton.addEventListener("click", () => {
-        ouvrirCategorie(bouton.dataset.categorie);
-      });
-    });
-
-    boutonSuivant.addEventListener("click", evenement => {
-      evenement.stopPropagation();
-      questionSuivante();
-    });
-
-    document.addEventListener("pointerdown", evenement => {
-      if (!correctionAffichee) return;
-      if (evenement.target.closest("#suivant")) return;
-      if (evenement.target.closest("#retourMenu")) return;
-      if (evenement.target.closest("#retourFin")) return;
-
-      evenement.preventDefault();
-      questionSuivante();
-    });
-
-    document.getElementById("retourMenu").addEventListener("click", retournerAuMenu);
-    document.getElementById("retourFin").addEventListener("click", retournerAuMenu);
-  </script>
+(async function init() {
+  try {
+    const results = await Promise.all(VERBS.map(async verb => [verb, await loadVerb(verb)]));
+    data = Object.fromEntries(results);
+    setupSelectors();
+    renderView();
+    $("status").textContent = "Conjugaisons chargées. Choisis une activité !";
+  } catch (error) {
+    $("status").textContent =
+      `Impossible de charger les conjugaisons : ${error.message}. Vérifie ta connexion ou l’accès de l’API depuis le navigateur.`;
+  }
+})();
+</script>
 </body>
 </html>
